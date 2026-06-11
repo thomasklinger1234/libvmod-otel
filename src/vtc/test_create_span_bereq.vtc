@@ -1,0 +1,25 @@
+varnishtest "otel: create_span() creates a sub span"
+
+server s1 {
+	rxreq
+	txresp
+    expect req.http.traceparent-c ~ ^00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01$
+    expect req.http.traceparent-b ~ ^00-4bf92f3577b34da6a3ce929d0e0e4736-([0-9a-f]{16})-01$
+} -start
+
+varnish v1 -vcl+backend {
+	import otel;
+
+    sub vcl_recv {
+        if (req.restarts == 0) {
+            set req.http.traceparent-c = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+        }
+        set req.http.traceparent-b = otel.create_span(req.http.traceparent-c);
+    }
+} -start
+
+client c1 {
+	txreq -url "/"
+	rxresp
+} -run
+

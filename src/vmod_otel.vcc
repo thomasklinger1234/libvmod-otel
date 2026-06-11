@@ -1,0 +1,13 @@
+$Module otel 3 "Varnish OpenTelemetry support"
+
+$Synopsis manual
+
+DESCRIPTION
+===========
+
+API
+===
+
+$Event event
+
+$Function STRING create_span(STRING traceparent)

@@ -1,0 +1,58 @@
+name: vmod_otel_release
+
+on:
+  push:
+    tags:
+      - "libvmod-otel/v*.*.*"
+
+jobs:
+  release_build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - varnish_version: 9.0.3
+            platform: linux/amd64
+            
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: libvmod-otel-dev
+          build-args: "VARNISH_VERSION=${{ matrix.varnish_version }}"
+          platforms: "${{ matrix.platform }}"
+          cache-from: type=gha,scope=${{ matrix.varnish_version }}-${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.varnish_version }}-${{ matrix.platform }}
+      - run: |
+          docker run \
+            --rm \
+            --entrypoint bash \
+            --volume ${{ github.workspace }}:/workspace \
+            --workdir /workspace \
+            libvmod-otel-dev \
+              -c '\
+              set -e; \
+              git config --global --add safe.directory /workspace; \
+              ./autogen.sh; \
+              make -j4; \
+              make check; \
+              make install'
+      - if: ${{ failure() }}
+        run: |
+          cat src/test-suite.log || exit 0
+
+  release:
+    runs-on: ubuntu-latest
+    needs: release_build
+    steps:
+      - id: create_release
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref }}
+          draft: false

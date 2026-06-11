@@ -1,0 +1,21 @@
+varnishtest "otel: create_span() from scratch"
+
+server s1 {
+	rxreq
+	txresp
+} -start
+
+varnish v1 -vcl+backend {
+	import otel;
+
+    sub vcl_deliver {
+        set resp.http.traceresponse = otel.create_span("");
+    }
+} -start
+
+client c1 {
+	txreq -url "/"
+	rxresp
+    expect resp.http.traceresponse ~ ^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-1]{2})$
+} -run
+

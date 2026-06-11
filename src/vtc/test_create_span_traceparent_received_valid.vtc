@@ -1,0 +1,22 @@
+varnishtest "otel: create_span() with valid traceparent received"
+
+server s1 {
+	rxreq
+	txresp
+} -start
+
+varnish v1 -vcl+backend {
+	import otel;
+
+    sub vcl_deliver {
+        set resp.http.traceresponse = otel.create_span("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00");
+    }
+} -start
+
+client c1 {
+	txreq -url "/"
+	rxresp
+    expect resp.http.traceresponse ~ ^00-4bf92f3577b34da6a3ce929d0e0e4736-([0-9a-f]{16})-00$
+    expect resp.http.traceresponse != 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00
+} -run
+

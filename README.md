@@ -1,0 +1,43 @@
+# `vmod_otel`
+
+## DESCRIPTION
+
+VMOD otel implements the [W3C Trace Context RFC](https://www.w3.org/TR/trace-context/) to add distributed tracing
+capabilities to Vinyl Cache at the request level.
+
+When the Cache instance receives a request, it will perform the steps described
+in [Processing Model](https://www.w3.org/TR/trace-context/#processing-model):
+
+- If no `traceparent` header is received, a new one is created
+- If a `traceparent` header is received, the header is parsed and validated
+- If the validation fails, a fresh header is created
+- Otherwise, a new span id is generated
+
+The VTC test [test_create_span_happy.vtc](src/vtc/test_create_span_happy.vtc)
+demonstrates the typical usage of the VMDO API.
+
+Exporting OpenTelemetry data to remote systems is out of scope of this project and  should be offloaded to a sidecar running alongside the Cache instance.
+
+## INSTALLATION
+
+### Prerequisites
+
+This VMOD targets Vinyl Cache 8 and higher.
+
+### Building from source
+
+This VMOD is using the standard build procedure:
+
+- `./autogen.sh`
+- `make`
+- `make check`
+- `make install`
+
+## SEE ALSO
+
+- *vcl(3)*
+- *vinyld(1)*
+
+## CONTRIBUTING
+
+Refer to the [contribution guidelines](CONTRIBUTING.md).
