@@ -1,9 +1,11 @@
-name: vmod_otel_release
+name: vmod_otel_ci
 
 on:
   push:
     tags:
       - "libvmod-otel/v*.*.*"
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   release_build:
@@ -50,6 +52,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     needs: release_build
+    if: startsWith(github.event.ref, 'refs/tags/v')
     permissions:
       contents: write
     steps:
