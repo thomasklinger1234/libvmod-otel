@@ -13,6 +13,8 @@ m4/
 *.o
 *.tar.gz
 
+src/coverage/
+
 Makefile
 Makefile.in
 aclocal.m4

@@ -7,3 +7,6 @@ SUBDIRS = src
 EXTRA_DIST = README.md LICENSE
 
 dist_doc_DATA = README.md CONTRIBUTING.md SECURITY.md LICENSE
+
+coverage:
+	$(MAKE) $(AM_MAKEFLAGS) -C src coverage

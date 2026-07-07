@@ -33,6 +33,32 @@ TESTS = \
 	vtc/test_create_span_bereq.vtc \
 	vtc/test_create_span_happy.vtc
 
+gcov: clean
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) CC=gcc \
+		CFLAGS="${AM_CFLAGS} --coverage -fno-inline -g -O0" check
+
+coverage/lcov.info: gcov
+if HAVE_LCOV
+	$(AM_V_at)@mkdir $(builddir)/coverage
+	$(AM_V_GEN) $(LCOV) $(QUIET) -c -d . -o  $(builddir)/coverage/lcov.info
+else
+	@echo "================================================="
+	@echo "You need lcov installed to generate coverage data"
+	@echo "================================================="
+	@false
+endif
+
+coverage: coverage/lcov.info
+if HAVE_GENHTML
+	$(AM_V_GEN) $(GENHTML) $(QUIET) $(builddir)/coverage/lcov.info \
+		-o  $(builddir)/coverage
+else
+	@echo "======================================================="
+	@echo "You need genhtml installed to generate coverage reports"
+	@echo "======================================================="
+	@false
+endif
+
 CLEANFILES = \
 	$(builddir)/vcc_otel_if.c \
 	$(builddir)/vcc_otel_if.h \
@@ -40,3 +66,13 @@ CLEANFILES = \
 	$(builddir)/vmod_otel.man.rst
 
 DISTCLEANFILES = vmod_vcs_version.txt
+
+dist_doc_DATA = \
+	vmod_otel.vcc \
+	$(TESTS)
+
+dist_doc_MANS = \
+	vmod_otel.3
+
+.rst.1:
+	$(AM_V_GEN) $(RST2MAN) $< $@
