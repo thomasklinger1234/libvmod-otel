@@ -97,6 +97,9 @@ VCL_STRING
 vmod_create_span(VRT_CTX, VCL_STRING traceparent) {
     CHECK_OBJ_NOTNULL(ctx, VRT_CTX_MAGIC);
 
+    struct vsb vsb[1];
+    const char *res;
+
     struct otel_trace_context *otc = WS_Alloc(ctx->ws, sizeof(struct otel_trace_context));
     if (otc == NULL) {
         VSLb(ctx->vsl, SLT_VCL_Error,
@@ -147,7 +150,6 @@ vmod_create_span(VRT_CTX, VCL_STRING traceparent) {
         }
     }
 
-    struct vsb vsb[1];
     WS_VSB_new(vsb, ctx->ws);
     VSB_printf(vsb, "%02x", otc->tp_version);
     VSB_cat(vsb, "-");
@@ -161,7 +163,13 @@ vmod_create_span(VRT_CTX, VCL_STRING traceparent) {
     VSB_cat(vsb, "-");
     VSB_printf(vsb, "%02x", otc->tp_flags);
 
-    return (WS_VSB_finish(vsb, ctx->ws, NULL));
+    res = WS_VSB_finish(vsb, ctx->ws, NULL);
+    if (res == NULL) {
+        WS_MarkOverflow(ctx->ws);
+        VSLb(ctx->vsl, SLT_Error, "OTEL: workspace overflow");
+    }
+
+    return (res);
 }
 
 int
