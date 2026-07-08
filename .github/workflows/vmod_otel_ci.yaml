@@ -30,7 +30,7 @@ jobs:
           build-args: "VARNISH_VERSION=${{ matrix.varnish_version }}"
           platforms: "${{ matrix.platform }}"
           cache-from: type=gha,scope=${{ matrix.varnish_version }}-${{ matrix.platform }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.varnish_version }}-${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.varnish_version }}-${{ matrix.platform }},ignore-error=true
       - run: |
           docker run \
             --rm \
