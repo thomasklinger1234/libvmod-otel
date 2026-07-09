@@ -31,7 +31,8 @@ TESTS = \
   vtc/test_create_span_traceparent_received_valid.vtc \
   vtc/test_create_span_traceparent_received_invalid.vtc \
 	vtc/test_create_span_bereq.vtc \
-	vtc/test_create_span_happy.vtc
+	vtc/test_create_span_happy.vtc \
+	vtc/test_sampling_rate.vtc
 
 gcov: clean
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) CC=gcc \

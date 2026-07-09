@@ -94,7 +94,7 @@ otel_random_byte(unsigned char *out) {
 }
 
 VCL_STRING
-vmod_create_span(VRT_CTX, VCL_STRING traceparent) {
+vmod_create_span(VRT_CTX, VCL_STRING traceparent, VCL_BOOL sampled) {
     CHECK_OBJ_NOTNULL(ctx, VRT_CTX_MAGIC);
 
     struct vsb vsb[1];
@@ -147,6 +147,12 @@ vmod_create_span(VRT_CTX, VCL_STRING traceparent) {
 
         for (int i = 0; i < TRACE_CONTEXT_PARENT_ID_SIZE; i++) {
             otel_random_byte(&otc->tp_parent_id[i]);
+        }
+
+        if (sampled) {
+            otc->tp_flags &= TRACE_CONTEXT_FLAGS_SAMPLED;
+        } else {
+            otc->tp_flags &= TRACE_CONTEXT_FLAGS_UNSAMPLED;
         }
     }
 

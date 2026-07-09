@@ -10,4 +10,4 @@ API
 
 $Event event
 
-$Function STRING create_span(STRING traceparent)
+$Function STRING create_span(STRING traceparent, BOOL sampled = true)
