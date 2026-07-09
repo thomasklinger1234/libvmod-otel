@@ -22,7 +22,7 @@ Exporting OpenTelemetry data to remote systems is out of scope of this project a
 
 ### Prerequisites
 
-This VMOD targets Vinyl Cache 8 and higher.
+This VMOD targets Varnish Cache 8 and higher.
 
 ### Building from source
 
@@ -36,7 +36,7 @@ This VMOD is using the standard build procedure:
 ## SEE ALSO
 
 - *vcl(3)*
-- *vinyld(1)*
+- *varnishd(1)*
 
 ## CONTRIBUTING
 
