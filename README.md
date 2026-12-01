@@ -14,9 +14,14 @@ in [Processing Model](https://www.w3.org/TR/trace-context/#processing-model):
 - Otherwise, a new span id is generated
 
 The VTC test [test_create_span_happy.vtc](src/vtc/test_create_span_happy.vtc)
-demonstrates the typical usage of the VMDO API.
+demonstrates the typical usage of the VMOD API.
 
-Exporting OpenTelemetry data to remote systems is out of scope of this project and  should be offloaded to a sidecar running alongside the Cache instance.
+Exporting OpenTelemetry data to remote systems is out of scope of this project and  should be offloaded to a sidecar running alongside the Cache instance
+such as 
+
+- [varnishotelcollector](https://github.com/thomasklinger1234/varnishotelcollector)
+- [varnish-otel](https://docs.varnish-software.com/varnish-otel/)
+- [vcot](https://gitlab.com/uplex/varnish/VinylCacheOpenTelemetry)
 
 ## INSTALLATION
 
