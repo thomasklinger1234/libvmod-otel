@@ -104,7 +104,7 @@ vmod_create_span(VRT_CTX, VCL_STRING traceparent, VCL_BOOL sampled) {
     if (otc == NULL) {
         VSLb(ctx->vsl, SLT_VCL_Error,
 		     "OTEL: insufficient workspace");
-        return ("insufficient workspace)");
+        return ("(insufficient workspace)");
     }
 
     otel_trace_context_init(otc);
