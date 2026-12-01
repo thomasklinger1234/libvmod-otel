@@ -1,4 +1,5 @@
 $Module otel 3 "Varnish OpenTelemetry support"
+$ABI vrt
 
 $Synopsis manual
 
