@@ -5,17 +5,17 @@ AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_HEADERS([config.h])
 
-AC_GNU_SOURCE
-
 AM_INIT_AUTOMAKE([1.12 -Wall -Werror foreign parallel-tests])
 AM_SILENT_RULES([yes])
+
 AM_PROG_AR
 
-LT_PREREQ([2.2.6])
-LT_INIT([dlopen disable-static])
+AC_PROG_CC
+AC_PROG_CXX
 
 AC_ARG_VAR([RST2MAN], [the program to build manuals from reStructuredText])
 AC_CHECK_PROGS(RST2MAN, [rst2man rst2man.py])
+AM_CONDITIONAL(HAVE_RST2MAN, [test -n "$RST2MAN"])
 
 AC_ARG_VAR([LCOV], [])
 AC_CHECK_PROGS([LCOV], [lcov])
@@ -29,25 +29,36 @@ VARNISH_PREREQ([>= 7.0.0])
 VARNISH_VMODS([otel])
 VARNISH_COUNTERS([])
 
+# MacOS workaround. Brew packaging should produce .so and .dylib
+case "${host_os}" in
+    darwin*)
+        VTESTEXT="${VTESTEXT%.so}.dylib"
+        AC_SUBST([VTESTEXT])
+        ;;
+esac
+
+LT_PREREQ([2.2.6])
+LT_INIT([dlopen disable-static])
+
 PKG_PROG_PKG_CONFIG
 
 AC_CONFIG_FILES([
-	Makefile
-	src/Makefile
+    Makefile
+    src/Makefile
 ])
 
 AC_OUTPUT
 
 AS_ECHO("
-	==== $PACKAGE_STRING ====
+    ==== $PACKAGE_STRING ====
 
-	varnish:      $VARNISH_VERSION
-	prefix:       $prefix
-	vmoddir:      $vmoddir
-	vcldir:       $vcldir
-	pkgvcldir:    $pkgvcldir
+    varnish:      $VARNISH_VERSION
+    prefix:       $prefix
+    vmoddir:      $vmoddir
+    vcldir:       $vcldir
+    pkgvcldir:    $pkgvcldir
 
-	compiler:     $CC
-	cflags:       $CFLAGS
-	ldflags:      $LDFLAGS
+    compiler:     $CC
+    cflags:       $CFLAGS
+    ldflags:      $LDFLAGS
 ")

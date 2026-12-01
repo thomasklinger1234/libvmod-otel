@@ -3,23 +3,18 @@
 set -e
 set -u
 
-WORK_DIR=$(pwd)
-ROOT_DIR=$(dirname "$0")
-
-cd "$ROOT_DIR"
-
 if ! command -v libtoolize >/dev/null; then
     echo "libtoolize: command not found, falling back to glibtoolize" >&2
     alias libtoolize=glibtoolize
 fi
 
-pkg-config --exists --print-errors varnishapi
+if [ -d ".git" ]; then
+    git submodule init
+    git submodule update --init --recursive
+fi
 
-VARNISHAPI_DATAROOTDIR=$(pkg-config --variable=datarootdir varnishapi)
+VARNISHAPI_DATAROOTDIR=$(pkg-config --variable=datarootdir varnishapi 2>/dev/null)
 export VARNISHAPI_DATAROOTDIR
 
 mkdir -p m4
-autoreconf -i "$ROOT_DIR"
-
-cd "$WORK_DIR"
-"$ROOT_DIR"/configure "$@"
+autoreconf -fi

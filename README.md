@@ -3,7 +3,7 @@
 ## DESCRIPTION
 
 VMOD otel implements the [W3C Trace Context RFC](https://www.w3.org/TR/trace-context/) to add distributed tracing
-capabilities to Vinyl Cache at the request level.
+capabilities to Varnish Cache at the request level.
 
 When the Cache instance receives a request, it will perform the steps described
 in [Processing Model](https://www.w3.org/TR/trace-context/#processing-model):
@@ -24,11 +24,17 @@ Exporting OpenTelemetry data to remote systems is out of scope of this project a
 
 This VMOD targets Varnish Cache 8 and higher.
 
+- `libvarnishapi` is auto-detected
+
+All dependencies need to be detectable by `pkg-config`. For custom installations, refer to `./configure --help` and set
+the appropriate environment variables.
+
 ### Building from source
 
 This VMOD is using the standard build procedure:
 
 - `./autogen.sh`
+- `./configure`
 - `make`
 - `make check`
 - `make install`
