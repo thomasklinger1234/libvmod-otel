@@ -24,9 +24,8 @@ jobs:
       - id: version
         run: |
           RELEASE_NAME=$(date -u +'%Y%m%d')
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            RELEASE_SUFFIX="${{ inputs.suffix }}"
-            RELEASE_NAME="${RELEASE_NAME}-${RELEASE_SUFFIX:-${{ github.run_id}}}"
+          if [ "${{ inputs.suffix }}" != "" ]; then
+            RELEASE_NAME="${RELEASE_NAME}-${{ inputs.suffix }}"
           fi
           echo "name=$RELEASE_NAME" >> "$GITHUB_OUTPUT"
 
