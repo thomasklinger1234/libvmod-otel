@@ -109,7 +109,7 @@ vmod_create_span(VRT_CTX, VCL_STRING traceparent, VCL_BOOL sampled) {
 
     otel_trace_context_init(otc);
 
-    if (traceparent == NULL) {
+    if (traceparent == NULL || *traceparent == '\0') {
         traceparent = "";
     }
 
