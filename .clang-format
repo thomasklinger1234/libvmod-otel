@@ -1,0 +1,11 @@
+---
+Language: C
+BasedOnStyle: GNU
+
+TypenameMacros:
+  - VPFX
+  - VENUM
+  - VARGS
+
+Macros:
+  - v_matchproto_(x)

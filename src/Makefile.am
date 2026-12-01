@@ -1,5 +1,11 @@
-AM_CFLAGS = $(VARNISHAPI_CFLAGS) -Wall -Werror
-AM_LDFLAGS = $(VARNISHAPI_LIBS) $(VMOD_LDFLAGS)
+AM_CFLAGS = \
+	$(VARNISHAPI_CFLAGS) \
+	-Wall \
+	-Werror
+
+AM_LDFLAGS = \
+	$(VARNISHAPI_LIBS) \
+	$(VMOD_LDFLAGS)
 
 vmod_LTLIBRARIES = libvmod_otel.la
 
@@ -17,6 +23,12 @@ dist_man_MANS = vmod_otel.3
 
 vmod_vcs_version.txt: $(nodist_libvmod_otel_la_SOURCES)
 
+EXTRA_DIST = \
+	vmod_vcs_version.txt \
+	vmod_otel.man.rst
+
+# Test suite
+
 TESTS_ENVIRONMENT = \
 	PATH="$(abs_builddir):$(VARNISH_TEST_PATH):$(PATH)" \
 	LD_LIBRARY_PATH="$(VARNISH_LIBRARY_PATH)"
@@ -28,11 +40,15 @@ AM_VTC_LOG_FLAGS = \
 
 TESTS = \
 	vtc/test_create_span_from_scratch.vtc \
-  vtc/test_create_span_traceparent_received_valid.vtc \
-  vtc/test_create_span_traceparent_received_invalid.vtc \
+	vtc/test_create_span_traceparent_received_valid.vtc \
+	vtc/test_create_span_traceparent_received_invalid.vtc \
 	vtc/test_create_span_bereq.vtc \
 	vtc/test_create_span_happy.vtc \
 	vtc/test_sampling_rate.vtc
+
+EXTRA_DIST += $(TESTS)
+
+# Coverage
 
 gcov: clean
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) CC=gcc \
@@ -70,10 +86,12 @@ DISTCLEANFILES = vmod_vcs_version.txt
 
 dist_doc_DATA = \
 	vmod_otel.vcc \
-	$(TESTS)
+	vmod_otel.man.rst
 
+if HAVE_RST2MAN
 dist_doc_MANS = \
 	vmod_otel.3
 
 .rst.1:
 	$(AM_V_GEN) $(RST2MAN) $< $@
+endif
