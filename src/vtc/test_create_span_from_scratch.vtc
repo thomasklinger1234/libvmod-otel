@@ -1,11 +1,11 @@
-varnishtest "otel: create_span() from scratch"
+vtest "otel: create_span() from scratch"
 
 server s1 {
 	rxreq
 	txresp
 } -start
 
-varnish v1 -vcl+backend {
+vcache v1 -vcl+backend {
 	import otel;
 
     sub vcl_deliver {

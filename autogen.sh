@@ -13,8 +13,12 @@ if [ -d ".git" ]; then
     git submodule update --init --recursive
 fi
 
-VARNISHAPI_DATAROOTDIR=$(pkg-config --variable=datarootdir varnishapi 2>/dev/null)
-export VARNISHAPI_DATAROOTDIR
+VCACHEAPI_DATAROOTDIR=$(pkg-config --variable=datarootdir varnishapi 2>/dev/null || pkg-config --variable=datarootdir vinylapi 2>/dev/null)
+export VCACHEAPI_DATAROOTDIR
 
 mkdir -p m4
-autoreconf -fi
+aclocal -I m4 -I "${VCACHEAPI_DATAROOTDIR}"
+libtoolize --copy --force
+autoheader
+automake --add-missing --copy --foreign
+autoconf

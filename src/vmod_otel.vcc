@@ -1,4 +1,4 @@
-$Module otel 3 "Varnish OpenTelemetry support"
+$Module otel 3 "OpenTelemetry support"
 $ABI vrt
 
 $Synopsis manual
@@ -10,7 +10,7 @@ DESCRIPTION
 
 .. _b3: https://github.com/openzipkin/b3-propagation
 
-Varnish Module (VMOD) for generating request traces according to the W3C `traceparent`_ specification.
+Vinyl/Varnish Module (VMOD) for generating request traces according to the W3C `traceparent`_ specification.
 
 For other trace formats such as `b3`_, users can use the following code to extract specific parts of the generated trace
 which corresponds to the RegEx `^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$`::

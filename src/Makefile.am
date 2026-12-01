@@ -1,10 +1,10 @@
 AM_CFLAGS = \
-	$(VARNISHAPI_CFLAGS) \
+	$(VCACHEAPI_CFLAGS) \
 	-Wall \
 	-Werror
 
 AM_LDFLAGS = \
-	$(VARNISHAPI_LIBS) \
+	$(VCACHEAPI_LIBS) \
 	$(VMOD_LDFLAGS)
 
 vmod_LTLIBRARIES = libvmod_otel.la
@@ -33,10 +33,10 @@ TESTS_ENVIRONMENT = \
 	PATH="$(abs_builddir):$(VARNISH_TEST_PATH):$(PATH)" \
 	LD_LIBRARY_PATH="$(VARNISH_LIBRARY_PATH)"
 TEST_EXTENSIONS = .vtc
-VTC_LOG_COMPILER = varnishtest -lv
+VTC_LOG_COMPILER = nice -n 19 vtest -E@VTESTEXT@ -l -v -b 1m
 AM_VTC_LOG_FLAGS = \
-	-p vcl_path="$(abs_top_srcdir)/vcl:$(VARNISHAPI_VCLDIR)" \
-	-p vmod_path="$(abs_builddir)/.libs:$(vmoddir):$(VARNISHAPI_VMODDIR)"
+	-p vcl_path="$(abs_top_srcdir)/vcl:$(VCACHEAPI_VCLDIR)" \
+	-p vmod_path="$(abs_builddir)/.libs:$(vmoddir):$(VCACHEAPI_VMODDIR)"
 
 TESTS = \
 	vtc/test_create_span_from_scratch.vtc \

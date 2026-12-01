@@ -1,11 +1,11 @@
-varnishtest "otel: create_span() with valid traceparent received"
+vtest "otel: create_span() with valid traceparent received"
 
 server s1 {
 	rxreq
 	txresp
 } -start
 
-varnish v1 -vcl+backend {
+vcache v1 -vcl+backend {
 	import otel;
 
     sub vcl_deliver {

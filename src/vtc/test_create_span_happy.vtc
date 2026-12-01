@@ -1,4 +1,4 @@
-varnishtest "otel: create_span() in the happy path"
+vtest "otel: create_span() in the happy path"
 
 server s1 {
 	rxreq
@@ -6,7 +6,7 @@ server s1 {
     expect req.http.traceparent-b ~ ^00-4bf92f3577b34da6a3ce929d0e0e4736-([0-9a-f]{16})-01$
 } -start
 
-varnish v1 -vcl+backend {
+vcache v1 -vcl+backend {
 	import otel;
 
     sub vcl_recv {

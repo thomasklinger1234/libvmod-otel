@@ -22,9 +22,9 @@ Exporting OpenTelemetry data to remote systems is out of scope of this project a
 
 ### Prerequisites
 
-This VMOD targets Varnish Cache 8 and higher.
+This VMOD targets Varnish/Vinyl Cache 9.1 and higher.
 
-- `libvarnishapi` is auto-detected
+- `libvarnishapi` or `libvinylapi` is auto-detected
 
 All dependencies need to be detectable by `pkg-config`. For custom installations, refer to `./configure --help` and set
 the appropriate environment variables.
@@ -43,6 +43,7 @@ This VMOD is using the standard build procedure:
 
 - *vcl(3)*
 - *varnishd(1)*
+- *vinyld(1)*
 
 ## CONTRIBUTING
 

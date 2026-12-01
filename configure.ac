@@ -12,6 +12,7 @@ AM_PROG_AR
 
 AC_PROG_CC
 AC_PROG_CXX
+AC_CANONICAL_HOST
 
 AC_ARG_VAR([RST2MAN], [the program to build manuals from reStructuredText])
 AC_CHECK_PROGS(RST2MAN, [rst2man rst2man.py])
@@ -25,9 +26,12 @@ AC_ARG_VAR([GENHTML], [])
 AC_CHECK_PROGS([GENHTML], [genhtml])
 AM_CONDITIONAL(HAVE_GENHTML, [test -n "$GENHTML"])
 
-VARNISH_PREREQ([>= 7.0.0])
-VARNISH_VMODS([otel])
-VARNISH_COUNTERS([])
+VCACHE_REQUIRE(
+    [[varnish], [9.1.0]],
+    [[vinyl], [9.1.0]]
+)
+VCACHE_VMODS([otel])
+VCACHE_COUNTERS([])
 
 # MacOS workaround. Brew packaging should produce .so and .dylib
 case "${host_os}" in
@@ -52,7 +56,7 @@ AC_OUTPUT
 AS_ECHO("
     ==== $PACKAGE_STRING ====
 
-    varnish:      $VARNISH_VERSION
+    vcache:       ${vcacheapi} $VCACHE_VERSION
     prefix:       $prefix
     vmoddir:      $vmoddir
     vcldir:       $vcldir

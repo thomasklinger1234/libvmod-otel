@@ -13,9 +13,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - varnish_version: 9.0.3
+          - varnish_version: 9.1.0
             platform: linux/amd64
-          - varnish_version: 9.0.3
+          - varnish_version: 9.1.0
             platform: linux/arm64
             
     steps:
