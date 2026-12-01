@@ -14,7 +14,7 @@ varnish v1 -vcl+backend {
         set resp.http.traceresponse-never-sampled = otel.create_span("", sampled=false);
         set resp.http.traceresponse-rnd-sampled = otel.create_span("", sampled=std.random(0, 1) > 0.5);
         set resp.http.traceparent-sampled = "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01";
-        set resp.http.traceresponse-parent-sampled = otel.create_span(resp.http.traceparent-sampled, sampled=req.http.traceparent-sampled ~ "-01$");
+        set resp.http.traceresponse-parent-sampled = otel.create_span(resp.http.traceparent-sampled, sampled=resp.http.traceparent-sampled ~ "-01$");
     }
 } -start
 
