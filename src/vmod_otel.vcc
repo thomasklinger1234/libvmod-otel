@@ -17,7 +17,7 @@ which corresponds to the RegEx `^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$`:
     set req.http.trace-version = regsub(req.http.traceparent, "^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$", "\1");
     set req.http.trace-id = regsub(req.http.traceparent, "^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$", "\2");
     set req.http.parent-id = regsub(req.http.traceparent, "^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$", "\3");
-    set req.http.trace-flags = regsub(req.http.traceparent, "^(00)-([0-9a-f]{32})-([0-9a-f]{16})-0([01]{2})$", "\4");
+    set req.http.trace-flags = regsub(req.http.traceparent, "^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$", "\4");
 
 API
 ===
