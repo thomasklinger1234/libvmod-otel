@@ -10,7 +10,7 @@ DESCRIPTION
 
 .. _b3: https://github.com/openzipkin/b3-propagation
 
-Varnish Module (VMOD) for generating request traces according to the W3C `traceparent`_ specification. 
+Varnish Module (VMOD) for generating request traces according to the W3C `traceparent`_ specification.
 
 For other trace formats such as `b3`_, users can use the following code to extract specific parts of the generated trace
 which corresponds to the RegEx `^(00)-([0-9a-f]{32})-([0-9a-f]{16})-([01]{2})$`::
@@ -25,14 +25,11 @@ API
 
 $Event event
 
-$Function STRING create_span(STRING traceparent, BOOL sampled = true)
+$Function STRING create_span(STRING traceparent)
 
 Description
     Creates a new span and returns the resulting W3C `traceparent`_ header. If the `traceparent` header
-    exists and is valid, a new sub span is created. Otherwise, a new parent trace is returned. 
-
-    `sampled`: determines if the span should be marked as sampled or not. To implement ratio based sampling,
-    use ``sampled=std.random(0, 1) > 0.5`` where 0.5 is your anticipated sampling rate.
+    exists and is valid, a new sub span is created. Otherwise, a new parent trace is returned.
 
 Example
     ``set resp.http.traceparent = otel.create_span(req.http.traceparent);``

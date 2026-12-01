@@ -43,8 +43,7 @@ TESTS = \
 	vtc/test_create_span_traceparent_received_valid.vtc \
 	vtc/test_create_span_traceparent_received_invalid.vtc \
 	vtc/test_create_span_bereq.vtc \
-	vtc/test_create_span_happy.vtc \
-	vtc/test_sampling_rate.vtc
+	vtc/test_create_span_happy.vtc
 
 EXTRA_DIST += $(TESTS)
 

@@ -77,7 +77,7 @@ otel_trace_context_init(struct otel_trace_context *otc) {
     AN(otc);
 
     otc->tp_version = TRACE_CONTEXT_VERSION;
-    otc->tp_flags = TRACE_CONTEXT_FLAGS_SAMPLED;
+    otc->tp_flags = TRACE_CONTEXT_FLAGS_UNSAMPLED;
 
     memset(otc->tp_trace_id, '0', sizeof(otc->tp_trace_id));
     memset(otc->tp_parent_id, '0', sizeof(otc->tp_parent_id));
@@ -94,7 +94,7 @@ otel_random_byte(unsigned char *out) {
 }
 
 VCL_STRING
-vmod_create_span(VRT_CTX, VCL_STRING traceparent, VCL_BOOL sampled) {
+vmod_create_span(VRT_CTX, VCL_STRING traceparent) {
     CHECK_OBJ_NOTNULL(ctx, VRT_CTX_MAGIC);
 
     struct vsb vsb[1];
@@ -147,12 +147,6 @@ vmod_create_span(VRT_CTX, VCL_STRING traceparent, VCL_BOOL sampled) {
 
         for (int i = 0; i < TRACE_CONTEXT_PARENT_ID_SIZE; i++) {
             otel_random_byte(&otc->tp_parent_id[i]);
-        }
-
-        if (sampled) {
-            otc->tp_flags &= TRACE_CONTEXT_FLAGS_SAMPLED;
-        } else {
-            otc->tp_flags &= TRACE_CONTEXT_FLAGS_UNSAMPLED;
         }
     }
 
