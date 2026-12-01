@@ -1,16 +1,15 @@
----
-# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: '/'
+    directory: "/"
     schedule:
-      interval: 'weekly'
-      time: '09:00'
-      timezone: 'Europe/Berlin'
-    commit-message:
-      prefix: ':seedling:'
+      interval: weekly
     groups:
-      github-actions:
+      all-actions-version-updates:
+        applies-to: version-updates
         patterns:
-          - '*'
+          - "*"
+      all-actions-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"

@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  VMOD_DEPS: ""
+
+jobs:
+  test:
+    name: Test ${{ matrix.distro }} ${{ matrix.ver }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ver: "9.1"
+            distro: varnish
+          - ver: "20261117"
+            distro: vinyl
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install prerequisites
+        run: |
+          set -x
+
+          sudo DEBIAN_FRONTEND=noninteractive \
+               DEBCONF_NONINTERACTIVE_SEEN=true \
+                apt-get update -qqq; \
+          sudo DEBIAN_FRONTEND=noninteractive \
+               DEBCONF_NONINTERACTIVE_SEEN=true \
+                apt-get install -qqq \
+                  autoconf \
+                  autoconf-archive \
+                  automake \
+                  bison \
+                  flex \
+                  git \
+                  lcov \
+                  libpcre2-dev \
+                  libedit-dev \
+                  libssl-dev \
+                  libtool \
+                  m4 \
+                  pkg-config \
+                  python3-sphinx \
+                  python3-docutils ${{ env.VMOD_DEPS }}
+
+      - if: ${{ matrix.distro  == 'varnish' }}
+        name: Install Varnish
+        run: |
+          curl -Ls https://packages.varnish-software.com/varnish/bootstrap-deb.sh | sudo sh
+          printf '%s\n' \
+            'Package: varnish varnish-dev' \
+            'Pin: origin "packages.varnish-software.com"' \
+            'Pin: version ${{ matrix.ver }}*' \
+            'Pin-Priority: 1001' | sudo tee /etc/apt/preferences.d/varnish
+          
+          sudo apt-get install -y \
+            "varnish=${{ matrix.ver }}*" \
+            "varnish-dev=${{ matrix.ver }}*"
+          varnishd -V
+
+      - if: ${{ matrix.distro  == 'vinyl' }}
+        name: Install Vinyl
+        run: |
+          sudo curl https://code.vinyl-cache.org/api/packages/vinyl-cache/debian/repository.key -o /etc/apt/keyrings/forgejo-vinyl-cache.asc
+          echo "deb [signed-by=/etc/apt/keyrings/forgejo-vinyl-cache.asc] https://code.vinyl-cache.org/api/packages/vinyl-cache/debian jammy vinyl-cache-dev" | sudo tee -a /etc/apt/sources.list.d/forgejo.list
+          echo "deb [signed-by=/etc/apt/keyrings/forgejo-vinyl-cache.asc] https://code.vinyl-cache.org/api/packages/vinyl-cache/debian jammy vinyl-cache" | sudo tee -a /etc/apt/sources.list.d/forgejo.list
+          sudo apt-get update -y 
+          sudo apt-get install -y \
+            "vinyl-cache=${{ matrix.ver }}*" \
+            "vinyl-cache-dev=${{ matrix.ver }}*"
+          vinyld -V
+
+      - run: |
+          ./autogen.sh
+          ./configure
+          make -j$(nproc)
+          make coverage
+          make check
+
+      - name: Show test suite log
+        if: ${{ failure() }}
+        run: |
+          cat src/test-suite.log || exit 0
+
+  ci-passed:
+    needs: [ test ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
