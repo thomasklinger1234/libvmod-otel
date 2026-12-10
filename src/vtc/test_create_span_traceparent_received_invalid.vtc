@@ -10,8 +10,10 @@ vcache v1 -vcl+backend {
 
     sub vcl_deliver {
         set resp.http.traceresponse-invalid = otel.create_span("INVALID");
-        set resp.http.traceresponse-invalid-ver = otel.create_span("11-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-04");
+        set resp.http.traceresponse-invalid-ver = otel.create_span("11-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00");
+        set resp.http.traceresponse-invalid-flag = otel.create_span("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-04");
         set resp.http.traceresponse-invalid-zero = otel.create_span("00-00000000000000000000000000000000-0000000000000000-00");
+        set resp.http.traceresponse-invalid-toolong1 = otel.create_span("00-0000000000000000000000000000000011111-0000000000000000-00");
     }
 } -start
 
@@ -20,5 +22,7 @@ client c1 {
 	rxresp
     expect resp.http.traceresponse-invalid ~ ^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-1]{2})$
     expect resp.http.traceresponse-invalid-ver ~ ^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-1]{2})$
-    expect resp.http.traceresponse-invalid-zero != 00-00000000000000000000000000000000-0000000000000000-00
+    expect resp.http.traceresponse-invalid-flag !~ (.*)-04$
+    expect resp.http.traceresponse-invalid-zero != ^00-00000000000000000000000000000000-0000000000000000-00$
+    expect resp.http.traceresponse-invalid-toolong1 !~ ^00-0000000000000000000000000000000011111-
 } -run
