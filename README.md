@@ -17,7 +17,7 @@ The VTC test [test_create_span_happy.vtc](src/vtc/test_create_span_happy.vtc)
 demonstrates the typical usage of the VMOD API.
 
 Exporting OpenTelemetry data to remote systems is out of scope of this project and  should be offloaded to a sidecar running alongside the Cache instance
-such as 
+such as
 
 - [varnishotelcollector](https://github.com/thomasklinger1234/varnishotelcollector)
 - [varnish-otel](https://docs.varnish-software.com/varnish-otel/)
@@ -27,7 +27,7 @@ such as
 
 ### Prerequisites
 
-This VMOD targets Varnish/Vinyl Cache 9.1 and higher.
+This VMOD supports both Varnish and Vinyl Cache 9.1.0 and higher.
 
 - `libvarnishapi` or `libvinylapi` is auto-detected
 
@@ -42,6 +42,7 @@ This VMOD is using the standard build procedure:
 - `./configure`
 - `make`
 - `make check`
+- `make coverage` (optional, requires ``lcov`` and ``genhtml`)
 - `make install`
 
 ## SEE ALSO

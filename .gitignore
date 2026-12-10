@@ -1,7 +1,10 @@
 compile_commands.json
 
+*.plist
+
 # build system
 
+.cache/
 .deps/
 .libs/
 autom4te.cache/
@@ -23,6 +26,7 @@ config.h.in
 config.log
 config.status
 configure
+configure~
 libtool
 stamp-h1
 

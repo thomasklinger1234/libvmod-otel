@@ -1,3 +1,12 @@
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# clang-tidy configuration file. Intended for clang-format >= 23.
+#
+# For more information, see:
+#
+#   https://clang.llvm.org/extra/clang-tidy/
+#
+---
 Checks: >
     -*,
     readability-const-return-type,
@@ -18,5 +27,5 @@ Checks: >
 
 UseColor: true
 WarningsAsErrors: '*'
-HeaderFilterRegex: ''
+HeaderFilterRegex: '^./src/.*'
 ExcludeHeaderFilterRegex: '(^|/)ext/.*|(^|/)src/vcc_[^/]*\.h|(^|/)src/VSC_[^/]*\.h$'

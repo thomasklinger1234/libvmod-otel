@@ -1,6 +1,16 @@
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# clang-format configuration file. Intended for clang-format >= 11.
+#
+# For more information, see:
+#
+#   https://clang.llvm.org/docs/ClangFormat.html
+#   https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+#
 ---
 Language: C
 BasedOnStyle: GNU
+UseTab: Never
 
 TypenameMacros:
   - VPFX

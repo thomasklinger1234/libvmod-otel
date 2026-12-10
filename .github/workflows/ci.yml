@@ -24,8 +24,10 @@ jobs:
         include:
           - ver: "9.1"
             distro: varnish
+            deps: ""
           - ver: "20261117"
             distro: vinyl
+            deps: ""
     steps:
       - uses: actions/checkout@v7
 
@@ -64,7 +66,7 @@ jobs:
             'Pin: origin "packages.varnish-software.com"' \
             'Pin: version ${{ matrix.ver }}*' \
             'Pin-Priority: 1001' | sudo tee /etc/apt/preferences.d/varnish
-          
+
           sudo apt-get install -y \
             "varnish=${{ matrix.ver }}*" \
             "varnish-dev=${{ matrix.ver }}*"
@@ -76,7 +78,7 @@ jobs:
           sudo curl https://code.vinyl-cache.org/api/packages/vinyl-cache/debian/repository.key -o /etc/apt/keyrings/forgejo-vinyl-cache.asc
           echo "deb [signed-by=/etc/apt/keyrings/forgejo-vinyl-cache.asc] https://code.vinyl-cache.org/api/packages/vinyl-cache/debian jammy vinyl-cache-dev" | sudo tee -a /etc/apt/sources.list.d/forgejo.list
           echo "deb [signed-by=/etc/apt/keyrings/forgejo-vinyl-cache.asc] https://code.vinyl-cache.org/api/packages/vinyl-cache/debian jammy vinyl-cache" | sudo tee -a /etc/apt/sources.list.d/forgejo.list
-          sudo apt-get update -y 
+          sudo apt-get update -y
           sudo apt-get install -y \
             "vinyl-cache=${{ matrix.ver }}*" \
             "vinyl-cache-dev=${{ matrix.ver }}*"

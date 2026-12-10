@@ -1,12 +1,10 @@
-name: Scheduled release
+name: Release
 
 on:
-  schedule:
-    - cron: "0 0 * * 1"
   workflow_dispatch:
     inputs:
       suffix:
-        description: 'Suffix for the release (e.g., hotfix, rc1). If empty, the run id is taken.'
+        description: 'Suffix for the release (e.g., hotfix, rc1)'
         required: false
         type: string
         default: ''
@@ -24,15 +22,15 @@ jobs:
       - id: version
         run: |
           RELEASE_NAME=$(date -u +'%Y%m%d')
-          if [ "${{ inputs.suffix }}" != "" ]; then
-            RELEASE_NAME="${RELEASE_NAME}-${{ inputs.suffix }}"
+          if [[ -n "${{ inputs.suffix }}" ]]; then
+            RELEASE_NAME="${RELEASE_NAME}-${{ inputs.suffix  }}"
           fi
           echo "name=$RELEASE_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
         with:
-          prerelease: true
+          prerelease: ${{ inputs.suffix != '' }}
           tag_name: v${{ steps.version.outputs.name }}
           generate_release_notes: true
           name: Release v${{ steps.version.outputs.name }}
