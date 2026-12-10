@@ -11,11 +11,10 @@ vmod_LTLIBRARIES = libvmod_otel.la
 
 libvmod_otel_la_LIBADD =
 libvmod_otel_la_SOURCES = \
-	vmod_otel.c
+	vmod_otel.c vmod_otel.h
 
 nodist_libvmod_otel_la_SOURCES = \
-	vcc_otel_if.c \
-	vcc_otel_if.h
+	vcc_otel_if.c vcc_otel_if.h
 
 dist_man_MANS = vmod_otel.3
 

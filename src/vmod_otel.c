@@ -12,6 +12,8 @@
 #include <vsb.h>
 #include <vtim.h>
 
+#include "vmod_otel.h"
+
 #include "vcc_otel_if.h"
 
 #define TRACE_CONTEXT_VERSION 0x00
