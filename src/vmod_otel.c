@@ -19,73 +19,115 @@
 #include "vcc_otel_if.h"
 
 #define TRACE_CONTEXT_VERSION 0x00
+#define TRACE_CONTEXT_VERSION_SIZE 2
+// if enabled, only "00" will be accepted as the version
+#define TRACE_CONTEXT_VERSION_STRICT 1
 #define TRACE_CONTEXT_FLAGS_SAMPLED 0x01
 #define TRACE_CONTEXT_FLAGS_UNSAMPLED 0x00
+#define TRACE_CONTEXT_FLAGS_SIZE 2
 #define TRACE_CONTEXT_TRACE_ID_SIZE 32
 #define TRACE_CONTEXT_PARENT_ID_SIZE 16
-#define TRACE_CONTEXT_PARTS_SIZE 4
+
+// pre-computed indices for parsing the traceparent
+#define TRACE_PARENT_LENGTH 55
+#define TRACE_PARENT_DELIM1_POS 2
+#define TRACE_PARENT_DELIM2_POS                                               \
+  TRACE_PARENT_DELIM1_POS + TRACE_CONTEXT_TRACE_ID_SIZE + 1
+#define TRACE_PARENT_DELIM3_POS                                               \
+  TRACE_PARENT_DELIM2_POS + TRACE_CONTEXT_PARENT_ID_SIZE + 1
+
+static int
+otel_check_lower_hex (const char *s, size_t len)
+{
+  for (size_t i = 0; i < len; i++)
+    {
+      char c = s[i];
+      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
+        {
+          return 0;
+        }
+    }
+
+  return 1;
+}
+
+static int
+otel_check_all_zero (const char *s, size_t len)
+{
+  for (size_t i = 0; i < len; i++)
+    {
+      if (s[i] != '0')
+        return 1;
+    }
+
+  return 0;
+}
 
 struct otel_trace_context
 {
   uint8_t tp_version;
   uint8_t tp_flags;
-  unsigned char tp_trace_id[TRACE_CONTEXT_TRACE_ID_SIZE];
-  unsigned char tp_parent_id[TRACE_CONTEXT_PARENT_ID_SIZE];
+  uint8_t tp_trace_id[TRACE_CONTEXT_TRACE_ID_SIZE];
+  uint8_t tp_parent_id[TRACE_CONTEXT_PARENT_ID_SIZE];
 };
 
 static int
-otel_trace_context_validate_version (uint8_t v)
+otel_trace_context_parse (const char *tp, struct otel_trace_context *out)
 {
-  return (v == TRACE_CONTEXT_VERSION);
-}
+  size_t tp_len;
 
-static int
-otel_trace_context_validate_flags (uint8_t f)
-{
-  return (f == TRACE_CONTEXT_FLAGS_SAMPLED
-          || f == TRACE_CONTEXT_FLAGS_UNSAMPLED);
-}
+  if (tp == NULL)
+    return 0;
 
-static int
-otel_trace_context_validate_trace_id (const char *s)
-{
-  size_t s_len = strlen (s);
+  tp_len = vstrlen (tp);
 
-  if (s_len != TRACE_CONTEXT_TRACE_ID_SIZE)
-    {
-      return (0);
-    }
+  // string length
+  if (tp_len <= TRACE_PARENT_LENGTH && tp_len != TRACE_PARENT_LENGTH)
+    return 0;
 
-  for (int i = 0; i < s_len; i++)
-    {
-      if (s[i] != '0')
-        {
-          return (1);
-        }
-    }
+  // delimiters
+  if (tp[TRACE_PARENT_DELIM1_POS] != '-' || tp[TRACE_PARENT_DELIM2_POS] != '-'
+      || tp[TRACE_PARENT_DELIM3_POS] != '-')
+    return 0;
 
-  return (1);
-}
+  // version: 2 characters, no ff
+  const char *tp_version = tp;
+  if (!otel_check_lower_hex (tp_version, TRACE_CONTEXT_VERSION_SIZE))
+    return 0;
 
-static int
-otel_trace_context_validate_parent_id (const char *s)
-{
-  size_t s_len = strlen (s);
+  if (tp[0] == 'f' && tp[1] == 'f')
+    return 0;
 
-  if (s_len != TRACE_CONTEXT_PARENT_ID_SIZE)
-    {
-      return (0);
-    }
+#if defined(TRACE_CONTEXT_VERSION_STRICT)
+  if (tp[0] != '0' && tp[0] != '0')
+    return 0;
+#endif
 
-  for (int i = 0; i < s_len; i++)
-    {
-      if (s[i] != '0')
-        {
-          return (1);
-        }
-    }
+  // trace-id: lower-hex, 32 characters, not all-zero
+  const char *tp_trace_id = tp + TRACE_PARENT_DELIM1_POS + 1;
+  if (!otel_check_lower_hex (tp_trace_id, TRACE_CONTEXT_TRACE_ID_SIZE))
+    return 0;
+  if (!otel_check_all_zero (tp_trace_id, TRACE_CONTEXT_TRACE_ID_SIZE))
+    return 0;
 
-  return (1);
+  // parent-id, lower-hex, 16 characters, not all-zero
+  const char *tp_parent_id = tp + TRACE_PARENT_DELIM2_POS + 1;
+  if (!otel_check_lower_hex (tp_parent_id, TRACE_CONTEXT_PARENT_ID_SIZE))
+    return 0;
+  if (!otel_check_all_zero (tp_parent_id, TRACE_CONTEXT_PARENT_ID_SIZE))
+    return 0;
+
+  // flags: lower-hex
+  const char *tp_flags = tp + TRACE_PARENT_DELIM3_POS + 1;
+  if (!otel_check_lower_hex (tp_flags, TRACE_CONTEXT_FLAGS_SIZE))
+    return 0;
+
+  out->tp_version = (uint8_t)strtol (tp_version, NULL, 16);
+  memcpy (out->tp_trace_id, tp_trace_id, TRACE_CONTEXT_TRACE_ID_SIZE);
+  memcpy (out->tp_parent_id, tp_parent_id, TRACE_CONTEXT_PARENT_ID_SIZE);
+  out->tp_flags = (uint8_t)strtol (tp_flags, NULL, 16);
+
+  return 1;
 }
 
 static void
@@ -127,43 +169,25 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
       return ("(insufficient workspace)");
     }
 
-  otel_trace_context_init (otc);
-
   if (traceparent == NULL || *traceparent == '\0')
     {
       traceparent = "";
     }
 
-  uint8_t tp_flags_in;
-  uint8_t tp_version_in;
-  char tp_trace_id_in[TRACE_CONTEXT_TRACE_ID_SIZE + 1];
-  char tp_parent_id_in[TRACE_CONTEXT_PARENT_ID_SIZE + 1];
+  otel_trace_context_init (otc);
 
-  int tp_parts_size
-      = sscanf (traceparent, "%2hhx-%32[0-9a-f]-%16[0-9a-f]-%2hhx",
-                &tp_version_in, tp_trace_id_in, tp_parent_id_in, &tp_flags_in);
-
-  if (tp_parts_size == TRACE_CONTEXT_PARTS_SIZE
-      && otel_trace_context_validate_version (tp_version_in)
-      && otel_trace_context_validate_flags (tp_flags_in)
-      && otel_trace_context_validate_parent_id (tp_parent_id_in)
-      && otel_trace_context_validate_trace_id (tp_trace_id_in))
+  if (otel_trace_context_parse (traceparent, otc))
     {
-      otc->tp_flags = tp_flags_in;
-      otc->tp_version = tp_version_in;
-
-      memcpy (otc->tp_trace_id, &tp_trace_id_in, TRACE_CONTEXT_TRACE_ID_SIZE);
-
-      for (int i = 0; i < TRACE_CONTEXT_PARENT_ID_SIZE; i++)
-        {
-          otel_random_byte (&otc->tp_parent_id[i]);
-        }
+      {
+        for (int i = 0; i < TRACE_CONTEXT_PARENT_ID_SIZE; i++)
+          {
+            otel_random_byte (&otc->tp_parent_id[i]);
+          }
+      }
     }
   else
     {
-      VSLb (ctx->vsl, SLT_Debug,
-            "OTEL: failed to parse traceparent. only %d parts. creating new",
-            tp_parts_size);
+      VSLb (ctx->vsl, SLT_Debug, "OTEL: failed to parse traceparent");
 
       for (int i = 0; i < TRACE_CONTEXT_TRACE_ID_SIZE; i++)
         {
