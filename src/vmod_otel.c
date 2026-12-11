@@ -36,6 +36,9 @@
 #define TRACE_PARENT_DELIM3_POS                                               \
   TRACE_PARENT_DELIM2_POS + TRACE_CONTEXT_PARENT_ID_SIZE + 1
 
+#define OTEL_LOG(vsl, slt, fmt, __VARGS__)                                    \
+  VSLb ((vsl), (slt), "OTEL:LOG: " fmt, __VARGS__)
+
 static int
 otel_check_lower_hex (const char *s, size_t len)
 {
@@ -165,8 +168,9 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
       = WS_Alloc (ctx->ws, sizeof (struct otel_trace_context));
   if (otc == NULL)
     {
-      VSLb (ctx->vsl, SLT_VCL_Error, "OTEL: insufficient workspace");
-      return ("(insufficient workspace)");
+      OTEL_LOG (ctx->vsl, SLT_VCL_Error, "%s: insufficient workspace",
+                __func__);
+      return (NULL);
     }
 
   if (traceparent == NULL || *traceparent == '\0')
@@ -187,7 +191,7 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
     }
   else
     {
-      VSLb (ctx->vsl, SLT_Debug, "OTEL: failed to parse traceparent");
+      OTEL_LOG (ctx->vsl, SLT_Debug, "%s", "failed to parse traceparent");
 
       for (int i = 0; i < TRACE_CONTEXT_TRACE_ID_SIZE; i++)
         {
