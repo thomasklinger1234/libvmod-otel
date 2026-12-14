@@ -20,8 +20,6 @@
 
 #define TRACE_CONTEXT_VERSION 0x00
 #define TRACE_CONTEXT_VERSION_SIZE 2
-// if enabled, only "00" will be accepted as the version
-#define TRACE_CONTEXT_VERSION_STRICT 1
 #define TRACE_CONTEXT_FLAGS_SAMPLED 0x01
 #define TRACE_CONTEXT_FLAGS_UNSAMPLED 0x00
 #define TRACE_CONTEXT_FLAGS_SIZE 2
@@ -101,10 +99,8 @@ otel_trace_context_parse (const char *tp, struct otel_trace_context *out)
   if (tp[0] == 'f' && tp[1] == 'f')
     return 0;
 
-#if defined(TRACE_CONTEXT_VERSION_STRICT)
   if (tp[0] != '0' && tp[0] != '0')
     return 0;
-#endif
 
   // trace-id: lower-hex, 32 characters, not all-zero
   const char *tp_trace_id = tp + TRACE_PARENT_DELIM1_POS + 1;
@@ -120,9 +116,14 @@ otel_trace_context_parse (const char *tp, struct otel_trace_context *out)
   if (!otel_check_all_zero (tp_parent_id, TRACE_CONTEXT_PARENT_ID_SIZE))
     return 0;
 
-  // flags: lower-hex
+  // flags: lower-hex, 00, 01
   const char *tp_flags = tp + TRACE_PARENT_DELIM3_POS + 1;
   if (!otel_check_lower_hex (tp_flags, TRACE_CONTEXT_FLAGS_SIZE))
+    return 0;
+
+  if (tp_flags[0] != '0'
+      || tp_flags[1] > '1') /* validation should be on 8 bit, but in practice
+                               only those values exists */
     return 0;
 
   out->tp_version = (uint8_t)strtol (tp_version, NULL, 16);
@@ -163,6 +164,7 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
 
   struct vsb vsb[1];
   const char *res;
+  int res_parse;
 
   struct otel_trace_context *otc
       = WS_Alloc (ctx->ws, sizeof (struct otel_trace_context));
@@ -180,7 +182,8 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
 
   otel_trace_context_init (otc);
 
-  if (otel_trace_context_parse (traceparent, otc))
+  res_parse = otel_trace_context_parse (traceparent, otc);
+  if (res_parse)
     {
       {
         for (int i = 0; i < TRACE_CONTEXT_PARENT_ID_SIZE; i++)
@@ -191,7 +194,8 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
     }
   else
     {
-      OTEL_LOG (ctx->vsl, SLT_Debug, "%s", "failed to parse traceparent");
+      OTEL_LOG (ctx->vsl, SLT_Debug, "failed to parse traceparent (code %d)",
+                res_parse);
 
       for (int i = 0; i < TRACE_CONTEXT_TRACE_ID_SIZE; i++)
         {
