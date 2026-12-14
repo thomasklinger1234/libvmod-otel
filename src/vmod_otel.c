@@ -154,7 +154,7 @@ otel_random_byte (unsigned char *out)
   static char *alphabet = "abdcef0123456789";
   static size_t alphabet_size = 16;
 
-  *out = alphabet[random () % alphabet_size];
+  *out = alphabet[VRND_RandomTestable () % alphabet_size];
 }
 
 VCL_STRING
@@ -223,14 +223,31 @@ vmod_create_span (VRT_CTX, VCL_STRING traceparent)
   VSB_cat (vsb, "-");
   VSB_printf (vsb, "%02x", otc->tp_flags);
 
+  assert (VSB_len (vsb) == TRACE_PARENT_LENGTH);
+
   res = WS_VSB_finish (vsb, ctx->ws, NULL);
   if (res == NULL)
     {
-      WS_MarkOverflow (ctx->ws);
-      VSLb (ctx->vsl, SLT_Error, "OTEL: workspace overflow");
+      OTEL_LOG (ctx->vsl, SLT_Error, "insufficient workspace (%s)", __func__);
+      return (NULL);
     }
 
   return (res);
+}
+
+/* for vrnd.h */
+static pthread_mutex_t otel_vrnd_mtx;
+
+static void
+otel_vrnd_lock (void)
+{
+  PTOK (pthread_mutex_lock (&otel_vrnd_mtx));
+}
+
+static void
+otel_vrnd_unlock (void)
+{
+  PTOK (pthread_mutex_unlock (&otel_vrnd_mtx));
 }
 
 int
@@ -243,6 +260,9 @@ vmod_event (VRT_CTX, struct vmod_priv *priv, enum vcl_event_e e)
   switch (e)
     {
     case VCL_EVENT_LOAD:
+      PTOK (pthread_mutex_init (&otel_vrnd_mtx, NULL));
+      VRND_Lock = otel_vrnd_lock;
+      VRND_Unlock = otel_vrnd_unlock;
       VRND_SeedAll ();
       break;
     case VCL_EVENT_WARM:
